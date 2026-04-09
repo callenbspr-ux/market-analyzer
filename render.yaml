@@ -1,0 +1,34 @@
+services:
+  # FastAPI middleware — free tier (512 MB, spins down after 15 min idle)
+  - type: web
+    name: market-analyzer-middleware
+    runtime: docker
+    dockerfilePath: ./middleware/Dockerfile
+    dockerContext: ./middleware
+    healthCheckPath: /api/health
+    envVars:
+      - key: MIROFISH_API_URL
+        sync: false          # set manually in Render dashboard
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        sync: false
+      - key: LLM_MODEL_NAME
+        value: gpt-4o-mini
+      - key: DATABASE_URL
+        value: sqlite+aiosqlite:///./market_analyzer.db
+      - key: ZEP_API_KEY
+        sync: false
+
+  # MiroFish simulation engine — needs at least 1 GB RAM, use paid tier or a VPS
+  - type: web
+    name: market-analyzer-mirofish
+    runtime: docker
+    dockerfilePath: ./Dockerfile      # MiroFish's own Dockerfile
+    dockerContext: .
+    plan: standard                    # 1 GB RAM
+    envVars:
+      - key: LLM_API_KEY
+        sync: false
+      - key: ZEP_API_KEY
+        sync: false
